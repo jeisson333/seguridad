@@ -1,0 +1,21 @@
+# Web framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# HTTP client (async)
+httpx==0.28.1
+
+# Validation / settings
+pydantic==2.10.4
+pydantic-settings==2.7.1
+
+# HTML parsing for content analysis
+beautifulsoup4==4.12.3
+
+# Templating for HTML reports
+jinja2==3.1.5
+
+# Testing
+pytest==8.3.4
+pytest-asyncio==0.25.2
+respx==0.22.0
