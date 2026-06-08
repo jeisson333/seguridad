@@ -152,4 +152,23 @@ button[type="submit"]:disabled { opacity: 0.5; cursor: not-allowed; }
 /* El fondo de los .finding no debe heredar el color de severidad */
 .finding { background: var(--panel); }
 
+/* Autenticación */
+.app-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.user-box { display: flex; align-items: center; gap: 10px; }
+.auth-form { max-width: 420px; }
+.auth-form h2 { margin: 0 0 4px; font-size: 18px; }
+.auth-switch { font-size: 13px; color: var(--muted); margin: 0; }
+.link {
+  background: none;
+  border: none;
+  color: #5aa9e6;
+  cursor: pointer;
+  padding: 0;
+  font-size: inherit;
+}
+
 .app-foot { margin-top: 48px; text-align: center; font-size: 12px; }

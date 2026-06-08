@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import HTMLResponse
 
+from app.auth.deps import get_current_user
+from app.auth.models import User
 from app.core.authorization import AuthorizationError
 from app.core.orchestrator import run_scan
 from app.models.schemas import ScanReport, ScanRequest
@@ -18,7 +20,10 @@ router = APIRouter()
     response_model=ScanReport,
     summary="Ejecuta una auditoría y devuelve el informe en JSON.",
 )
-async def scan(request: ScanRequest) -> ScanReport:
+async def scan(
+    request: ScanRequest,
+    _user: User | None = Depends(get_current_user),
+) -> ScanReport:
     try:
         return await run_scan(request)
     except AuthorizationError as exc:
@@ -30,7 +35,10 @@ async def scan(request: ScanRequest) -> ScanReport:
     response_class=HTMLResponse,
     summary="Ejecuta una auditoría y devuelve el informe en HTML.",
 )
-async def scan_html(request: ScanRequest) -> HTMLResponse:
+async def scan_html(
+    request: ScanRequest,
+    _user: User | None = Depends(get_current_user),
+) -> HTMLResponse:
     try:
         report = await run_scan(request)
     except AuthorizationError as exc:

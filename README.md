@@ -41,10 +41,38 @@ seguridad/
 | `cookies` | Cookies | No | Falta de `Secure`, `HttpOnly`, `SameSite` |
 | `cors` | CORS | No | Comodín con credenciales, reflexión de orígenes arbitrarios |
 | `info-disclosure` | Exposición de información | No | Archivos sensibles (`.git`, `.env`, backups…), secretos embebidos |
+| `tech-cve` | Tecnologías / CVEs | No | Inventario de tecnologías y librerías con versiones vulnerables conocidas (CVEs) |
+| `mixed-content` | Mixed content | No | Recursos HTTP cargados en páginas HTTPS (activos y pasivos) |
+| `sri` | Subresource Integrity | No | Scripts/estilos de terceros sin atributo `integrity` |
 | `injection` | Inyección | **Sí** | XSS reflejado y SQLi basado en errores (parámetros de la URL) |
 
 La puntuación de postura de seguridad va de 0 a 100 (grados A–F), penalizando
 según la severidad de los hallazgos.
+
+### Detección de CVEs
+
+El módulo `tech-cve` identifica librerías (jQuery, Bootstrap, lodash,
+AngularJS…) y su versión, y las contrasta con una base de conocimiento de
+versiones afectadas por CVEs conocidos, enlazando a la ficha del NVD. Es
+ampliable añadiendo entradas a `VULN_DB` en `backend/app/scanners/tech.py`.
+
+## Autenticación de usuarios
+
+La plataforma incluye autenticación basada en **JWT** con contraseñas hasheadas
+con **bcrypt** y persistencia en **SQLite** (vía SQLAlchemy). Por defecto, los
+endpoints de escaneo exigen un usuario autenticado (`SEGURIDAD_AUTH_REQUIRED`).
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| `POST` | `/api/auth/register` | Crea un usuario (`username`, `password`, `email?`) |
+| `POST` | `/api/auth/login` | Login (OAuth2 password flow) → devuelve `access_token` |
+| `GET`  | `/api/auth/me` | Devuelve el usuario autenticado |
+
+El frontend gestiona registro/login y envía el token en la cabecera
+`Authorization: Bearer <token>` en cada escaneo.
+
+> 🔐 **Producción:** define `SEGURIDAD_JWT_SECRET` con un valor aleatorio y
+> secreto. El valor por defecto es solo para desarrollo.
 
 ## Puesta en marcha
 
@@ -83,9 +111,10 @@ python -m app.cli "https://ejemplo.com/p?id=1" --profile active --authorized --h
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| `POST` | `/api/scan` | Ejecuta una auditoría y devuelve el informe en JSON |
-| `POST` | `/api/scan/report.html` | Igual, pero devuelve el informe en HTML |
+| `POST` | `/api/scan` | Ejecuta una auditoría y devuelve el informe en JSON (requiere auth) |
+| `POST` | `/api/scan/report.html` | Igual, pero devuelve el informe en HTML (requiere auth) |
 | `GET`  | `/api/health` | Comprobación de estado |
+| `POST` | `/api/auth/register` · `/api/auth/login` · `GET /api/auth/me` | Autenticación |
 
 Cuerpo de la petición:
 

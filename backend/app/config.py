@@ -44,5 +44,19 @@ class Settings(BaseSettings):
     # CORS para el frontend de desarrollo.
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
+    # --- Autenticación de usuarios ------------------------------------------
+    # Clave de firma JWT. EN PRODUCCIÓN debe sobrescribirse vía la variable de
+    # entorno SEGURIDAD_JWT_SECRET con un valor aleatorio y secreto.
+    jwt_secret: str = "dev-insecure-secret-change-me"
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60 * 12  # 12 horas
+
+    # Conexión a la base de datos de usuarios (SQLite por defecto).
+    database_url: str = "sqlite:///./seguridad.db"
+
+    # Si es True, los endpoints de escaneo exigen un usuario autenticado.
+    auth_required: bool = True
+
 
 settings = Settings()
+

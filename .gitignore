@@ -15,6 +15,10 @@ dist/
 # Informes generados
 *.report.html
 
+# Base de datos local
+*.db
+seguridad.db
+
 # Editor / OS
 .DS_Store
 .idea/

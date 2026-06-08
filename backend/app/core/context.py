@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
 import httpx
+from bs4 import BeautifulSoup
 
 from app.config import settings
 from app.core.ratelimit import RateLimiter
@@ -28,6 +29,18 @@ class ScanContext:
 
     # Presupuesto de peticiones activas restantes (salvaguarda anti-fuzzing).
     _active_budget: int = settings.max_active_requests
+    # Parseo HTML cacheado, compartido por los escáneres de contenido.
+    _soup: BeautifulSoup | None = None
+    _soup_parsed: bool = False
+
+    @property
+    def soup(self) -> BeautifulSoup | None:
+        """Devuelve el HTML base parseado (cacheado) o ``None``."""
+        if not self._soup_parsed:
+            self._soup_parsed = True
+            if self.base_html:
+                self._soup = BeautifulSoup(self.base_html, "html.parser")
+        return self._soup
 
     @property
     def parsed(self):
